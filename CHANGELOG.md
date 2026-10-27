@@ -2,8 +2,8 @@
 
 ## 0.5.0 · 2026-10-27
 
-Las redes de parlaibero-mcp 0.6 (requiere `parlaibero-mcp>=0.6,<0.7`): tres redes que responden a preguntas
-distintas y no se mezclan.
+Las redes de parlaibero-mcp 0.6 y la lectura de sus temas (requiere `parlaibero-mcp>=0.6.1,<0.7`): tres redes que
+responden a preguntas distintas y no se mezclan, y tres herramientas para leer los temas de la de palabras.
 
 - `cooccurrence_network` (**cambia la interfaz**: ya no recibe `entities`) es ahora la red de PALABRAS: las
   palabras características de la biblioteca (su léxico contra el resto de Luz y Taquígrafos, G² con signo
@@ -16,7 +16,17 @@ distintas y no se mezclan.
   `concepto` desaparece y se rechaza (las palabras e ideas van a `cooccurrence_network`).
 - Las tres redes, `mention_network` incluida, reciben `layout` (`force`, `clusters` o `rings`, el trazado
   centrífugo del Diarios Explorer), `max_node_size` y `max_edge_width`; la página permite cambiarlos.
-- El recurso `luz://methods/networks` documenta las tres, con una nota sobre lo que cambia en esta colección.
+- **Lectura de los temas** de una red de palabras, en tres herramientas nuevas que agrupan por `reg_family` por
+  defecto y no llaman a ningún modelo de lenguaje:
+  - `theme_dossier`: la evidencia de cada tema (palabras, quién lo sostiene, perfil por año, las palabras de cada
+    grupo dentro del tema, su estabilidad y una muestra de pasajes del Diario) y una plantilla de codebook;
+  - `check_codebook`: comprueba literalmente contra el Diario las citas del codebook que escribe el agente y saca
+    una muestra ciega para medir su acuerdo con una persona (κ de Cohen);
+  - `theme_report`: el informe que interpreta los temas para quien investiga. El agente escribe el texto, con
+    marcadores en lugar de cifras y referencias a las citas del codebook; el motor pone las cifras, vuelve a
+    comprobar las citas y genera el `.md` y el `.html`, con tres figuras y sus tablas.
+- El recurso `luz://methods/networks` documenta las tres redes y la lectura de temas (§ 4), con una nota sobre lo que
+  cambia en esta colección.
 
 ## 0.4.0 · 2026-10-19 · publicada en PyPI
 

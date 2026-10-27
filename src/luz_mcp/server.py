@@ -9,7 +9,7 @@ from pydantic import Field
 
 from . import profile  # noqa: F401  (activates the Luz profile before the engine is used)
 from . import __version__, afinidades as ae, data, groups
-from parlaibero_mcp import analysis, library as libmod, networks, server as S, store
+from parlaibero_mcp import analysis, library as libmod, networks, report as reportmod, server as S, store, themes
 from parlaibero_mcp.server import Server, Tools, make_before
 
 INSTRUCTIONS = """\
@@ -50,7 +50,13 @@ How to work with it:
    it proposes candidates to confirm); `mention_network` = who names whom on the floor (the register
    has no sex, so homonyms are told apart by a given name or party written next to the name, or listed
    apart). Never pass words or concepts as entities. All three write files only to an ABSOLUTE
-   `output_dir`. Method: resource luz://methods/networks.
+   `output_dir`. A word network's themes are lists of words until someone reads them:
+   `theme_dossier` gives the evidence for each theme, you write a codebook (themes and their frames,
+   anchored in verbatim quotes), `check_codebook` verifies the quotes and draws a blind sample to
+   measure agreement with a person, and `theme_report` turns your interpretation into a report for
+   the researcher (Markdown and HTML): you write the prose with placeholders for the figures and
+   references to the codebook's quotes, the engine fills and checks them and draws the figures.
+   Method: resource luz://methods/networks.
 10. Row identifiers are stable within a version (Luz V3 renumbered every row). Cite each dataset
    with its version (`how_to_cite`).
 """
@@ -62,7 +68,8 @@ LOGGED = {"query_sql", "search_text", "term_frequency", "ngram_viewer", "term_co
           "get_measure", "coauthorship_network", "deputy_neighbors", "cross_group_coauthorship",
           "network_metrics", "structural_roles", "connectedness", "brokerage_roles", "transpartisan_cosigning",
           "homophily", "block_density", "assortativity", "speech_by_network", "deputy_profile",
-          "cooccurrence_network", "comention_network", "mention_network"}
+          "cooccurrence_network", "comention_network", "mention_network", "theme_dossier", "check_codebook",
+          "theme_report"}
 
 _server = Server(name="luz", instructions=INSTRUCTIONS)
 mcp = Tools(_server, make_before(LOGGED, "luz-mcp"))
@@ -761,20 +768,107 @@ def mention_network(
         honorifics=honorifics, max_node_size=max_node_size, max_edge_width=max_edge_width, layout=layout)
 
 
+WordsFile = Annotated[str, Field(description="ABSOLUTE path of the <library>_words.json that cooccurrence_network "
+                                             "wrote")]
+
+
+@mcp.tool(annotations=WRITE_LOCAL)
+def theme_dossier(
+    network: WordsFile,
+    theme: Annotated[int | None, Field(ge=1, description="A theme's number, as in the page: its full dossier, with "
+                                                         "the reading sample and its passages. Omit for the "
+                                                         "overview of all themes (and the files)")] = None,
+    sample: Annotated[int, Field(ge=0, le=40, description="Interventions per theme in the reading sample, one per "
+                                                          "group and year in turn, after the 3 the network ranks "
+                                                          "first")] = 10,
+    passages: Annotated[int, Field(ge=1, le=4, description="Passages per intervention, around the densest "
+                                                           "clusters of the theme's words")] = 2,
+    window: Annotated[int, Field(ge=10, le=120, description="Words on each side of the theme's words")] = 40,
+    group_by: GroupBy = "reg_family",
+    stability_runs: Annotated[int, Field(ge=1, le=100, description="Leiden re-runs with other seeds on the "
+                                                                   "saved graph")] = 20,
+    seed: Annotated[int, Field(description="Seed of the reading sample")] = 1,
+    output_dir: Annotated[str | None, Field(description="ABSOLUTE folder; default the network file's")] = None,
+    overwrite: bool = False,
+) -> dict:
+    """The evidence to READ the themes of a word network, so that a theme is more than a list of words. It
+    rebuilds what the network read and proves it, then gives per theme: core and bridge terms, links to other
+    themes, who sustains it (speakers, sessions: a theme held by one debate is an episode), its profile by year,
+    the words each group says more inside it (a first hint of frames), its stability when Leiden is re-run, and
+    a reading sample stratified by group and year with passages cut from the Diario. Writes the dossier (JSON,
+    Markdown) and a codebook template; read each theme with theme=k, fill the codebook (verdict, label,
+    definition, anchors with verbatim quotes, frames with stance) and check it with check_codebook. Method:
+    luz://methods/networks § 4."""
+    return themes.theme_dossier(network, theme=theme, sample=sample, n_passages=passages, window=window,
+                                group_by=group_by, stability_runs=stability_runs, seed=seed, output_dir=output_dir,
+                                overwrite=overwrite)
+
+
+@mcp.tool(annotations=WRITE_LOCAL)
+def check_codebook(
+    codebook: Annotated[str, Field(description="ABSOLUTE path of the codebook that theme_dossier wrote, filled")],
+    sample_size: Annotated[int, Field(ge=1, le=1000, description="Passages in the blind sample to code, allocated "
+                                                                 "to the groups in proportion to their size")] = 60,
+    seed: Annotated[int, Field(description="Seed of the sample: the same seed draws the same sample")] = 1,
+    human: Annotated[str | None, Field(description="ABSOLUTE path of the sample coded by a person")] = None,
+    agent: Annotated[str | None, Field(description="ABSOLUTE path of the same sample coded by the agent")] = None,
+    group_by: GroupBy = "reg_family",
+    output_dir: Annotated[str | None, Field(description="ABSOLUTE folder; default the codebook's")] = None,
+    overwrite: Annotated[bool, Field(description="Replace the sample and coding files (they may hold codes)")] = False,
+) -> dict:
+    """Checks a codebook of themes and frames written after reading theme_dossier: its schema and theme numbers,
+    and every anchor against the Diario (the id exists and is in the library; the quote appears verbatim; it
+    holds the theme's words). Writes a blind sample of passages (no group, no theme) with two empty coding
+    files, one for a person and one for the agent, who codes in a fresh context without the key or the dossier;
+    with both filled (human=, agent=) it gives their agreement (Cohen's κ) and each theme's and frame's share of
+    the coded passages, overall and by group, with Wilson intervals. Method: luz://methods/networks § 4."""
+    return themes.check_codebook(codebook, sample_size=sample_size, seed=seed, human=human, agent=agent,
+                                 group_by=group_by, output_dir=output_dir, overwrite=overwrite)
+
+
+@mcp.tool(annotations=WRITE_LOCAL)
+def theme_report(
+    codebook: Annotated[str, Field(description="ABSOLUTE path of the filled codebook (checked with check_codebook)")],
+    report: Annotated[str | None, Field(description="ABSOLUTE path of the report spec with your interpretation. "
+                                                    "Omit it to write the spec template next to the codebook")] = None,
+    group_by: GroupBy = "reg_family",
+    language: Annotated[Literal["es", "pt", "en"] | None, Field(description="Language of the report; default "
+                                                                          "Spanish")] = None,
+    output_dir: Annotated[str | None, Field(description="ABSOLUTE folder; default the codebook's (template) or "
+                                                        "the spec's (report)")] = None,
+    overwrite: Annotated[bool, Field(description="Replace the spec template (it may hold your text)")] = False,
+) -> dict:
+    """The last step of reading a word network's themes: a report that interprets them for the researcher.
+    Without `report` it writes a spec template (JSON) listing the quotable anchors and every figure as a
+    placeholder; you write the interpretation in it (title, lede, findings, a paragraph after each figure,
+    the themes in blocks with their frames and quotes, caveats, next steps). With `report` it checks the spec
+    (every figure is a placeholder the engine fills, every quote an anchor of the codebook found verbatim in the
+    Diario now, every codable theme in the report once; bare numbers, missing caveats and names are warned)
+    and, without errors, writes the report as Markdown and HTML (three figures with their tables, the seat of
+    every quote, what is measured and what is reading, the method and the citation) and a _check.json. It
+    refuses a codebook with merge or split verdicts or a network that no longer matches. No language model
+    runs here: the prose is yours. Method: luz://methods/networks § 4."""
+    return reportmod.theme_report(codebook, report=report, group_by=group_by, language=language,
+                                  output_dir=output_dir, overwrite=overwrite)
+
+
 METHODS_PREFACE = """\
 > **In luz-mcp.** One dataset, so each tool builds one network (the engine's «one per country»). The word
 > network uses single words: no table of multi-word expressions is published for Luz y Taquígrafos, and its
 > lexicon is measured against the rest of this corpus. Groups are the Luz labels (`party`, `party_family`,
 > `ideology`) or the register's (`reg_party`, `reg_family`, `reg_ideology`); there is no sex variable, so
-> nothing is broken down by sex and namesakes are told apart by a given name or party only.
+> nothing is broken down by sex and namesakes are told apart by a given name or party only. The theme tools
+> (`theme_dossier`, `check_codebook`, `theme_report`) compare the register's families (`reg_family`) by
+> default, and the report is written in Spanish unless another language is asked for.
 
 """
 
 
 @_server.resource("luz://methods/networks", mime_type="text/markdown")
 def methods_networks() -> str:
-    """How cooccurrence_network, comention_network and mention_network are built (the engine's method
-    document, with what differs in this collection)."""
+    """How cooccurrence_network, comention_network and mention_network are built, and how a word network's
+    themes are read and reported (theme_dossier, check_codebook, theme_report): the engine's method document,
+    with what differs in this collection."""
     from importlib.resources import files
     title, _, rest = files("parlaibero_mcp").joinpath("methods_networks.md").read_text(encoding="utf-8").partition("\n")
     return f"{title}\n\n{METHODS_PREFACE}{rest.lstrip()}"

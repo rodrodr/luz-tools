@@ -334,3 +334,26 @@ def test_group_measures_on_the_data(home, tmp_path):
     assert G.brokerage_roles("1931-1933")["summary"]["brokers"] == 0
     with pytest.raises(ValueError, match="legislature"):
         G.block_density("total")
+
+
+def test_the_theme_tools_reach_the_engine_with_luz_defaults(monkeypatch):
+    import anyio
+    from luz_mcp import server as L
+    from parlaibero_mcp import report, themes
+    seen = {}
+    monkeypatch.setattr(themes, "theme_dossier", lambda network, **k: seen.setdefault("dossier", (network, k)))
+    monkeypatch.setattr(themes, "check_codebook", lambda codebook, **k: seen.setdefault("check", (codebook, k)))
+    monkeypatch.setattr(report, "theme_report", lambda codebook, **k: seen.setdefault("report", (codebook, k)))
+    L.theme_dossier("/x/lib_words.json", theme=2, passages=1)
+    L.check_codebook("/x/lib_codebook.json", sample_size=7)
+    L.theme_report("/x/lib_codebook.json", report="/x/spec.json")
+    assert seen["dossier"] == ("/x/lib_words.json", {"theme": 2, "sample": 10, "n_passages": 1, "window": 40,
+                                                     "group_by": "reg_family", "stability_runs": 20, "seed": 1,
+                                                     "output_dir": None, "overwrite": False})
+    assert seen["check"][1]["sample_size"] == 7 and seen["check"][1]["group_by"] == "reg_family"
+    assert seen["report"] == ("/x/lib_codebook.json", {"report": "/x/spec.json", "group_by": "reg_family",
+                                                       "language": None, "output_dir": None, "overwrite": False})
+    names = {t.name for t in anyio.run(L._server.list_tools)}
+    assert {"theme_dossier", "check_codebook", "theme_report"} <= names & L.LOGGED
+    m = L.methods_networks()
+    assert "theme_report" in m and "reg_family" in m.split("## 1.")[0]          # the engine's § 4, and Luz's note

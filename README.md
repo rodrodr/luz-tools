@@ -105,6 +105,8 @@ uvx luz-mcp download
   partido?»*: `speech_by_network` y `distinctive_words`
 - *«En los debates de la reforma agraria, ¿de qué temas se habla y qué grupos hablan más de cada uno?»*:
   `library_create` y `cooccurrence_network`
+- *«¿Cómo se argumenta cada uno de esos temas, y con qué palabras del Diario? Hazme un informe que lo
+  explique»*: `theme_dossier`, `check_codebook` y `theme_report`
 - *«¿Qué personas e instituciones se mencionan juntas en esos debates, y cuáles mencionan más las
   izquierdas que las derechas?»*: `comention_network`
 - *«¿Quién nombra a quién en esos debates, y cuánto se nombran los grupos entre sí?»*: `mention_network`
@@ -122,6 +124,7 @@ uvx luz-mcp download
 | grupos en la red | `brokerage_roles` (roles de Gould y Fernandez) · `transpartisan_cosigning` (cofirma entre partidos, familias o regiones) · `homophily` (homofilia diádica, con QAP) · `block_density` (densidades intra- e interbloque e imagen) · `assortativity` (asortatividad nominal de Newman). Calculadas aquí desde las firmas, una red por legislatura |
 | discurso × red | `speech_by_network` · `deputy_profile` |
 | redes sobre una biblioteca | `cooccurrence_network` (palabras que aparecen juntas, agrupadas en temas) · `comention_network` (personas e instituciones mencionadas en la misma intervención) · `mention_network` (quién nombra a quién en el pleno). Escriben una página HTML interactiva, CSV, JSON y un resumen en la carpeta absoluta que se indique; el método está en el recurso `luz://methods/networks` |
+| lectura de temas | `theme_dossier` (la evidencia para leer cada tema de una red de palabras) · `check_codebook` (las citas del codebook, contra el Diario; muestra ciega y acuerdo con una persona) · `theme_report` (el informe que interpreta los temas, en `.md` y `.html`, con cifras y citas comprobadas por el motor) |
 | reproducibilidad | `query_sql` (SQL de solo lectura) · `export_result` · `query_log` |
 
 ## Lo que conviene saber
@@ -181,6 +184,10 @@ uvx luz-mcp download
   juntas, agrupadas en temas; palabras sueltas, porque no hay publicada una tabla de expresiones
   multipalabra para este corpus), `comention_network` (personas e instituciones mencionadas en la misma
   intervención) y `mention_network` (quién nombra a quién).
+- **Los temas de una red de palabras hay que leerlos.** `theme_dossier` da la evidencia de cada tema,
+  `check_codebook` comprueba contra el Diario las citas del codebook que escribe el agente y saca una muestra
+  ciega para medir el acuerdo con una persona, y `theme_report` escribe el informe que los interpreta, con las
+  cifras y las citas que pone y comprueba el motor. El servidor no llama a ningún modelo de lenguaje.
 - **La presidencia queda fuera de `speech_by_network` por defecto.** No firma iniciativas, así que
   aparece entre los diputados aislados de la red, pero habla en todas las sesiones para dar la
   palabra.
@@ -282,6 +289,10 @@ The tools are listed in the table above. What to keep in mind:
   `mention_network` (who names whom). With no sex variable, `mention_network` tells namesakes apart by a
   given name or party written next to the surname, and lists the rest apart. Method: resource
   `luz://methods/networks`.
+- **A word network's themes have to be read:** `theme_dossier` gives the evidence for each theme,
+  `check_codebook` checks the agent's codebook against the Diario and draws a blind sample to measure
+  agreement with a person, and `theme_report` writes the report that interprets the themes, with figures
+  and quotes the engine fills and checks. No language model runs in the server.
 - **Libraries are written for the Luz y Taquígrafos explorer with the row numbers of version 3.**
   Import them there only with the version 3 CSV loaded.
 
