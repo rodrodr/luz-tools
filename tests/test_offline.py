@@ -214,11 +214,21 @@ def test_network_tools_on_a_library(home, tmp_path):
     assert s["honorifics"] is True                                     # Spanish: 'el Sr. Uno' names the deputy
     assert ("9", "1", 1) in [tuple(e) for e in s["edge_list"]]          # the chair gives Ana Uno the floor
     assert any(f.endswith(".html") for f in r["files"])
-    c = L.cooccurrence_network("palabra", [{"name": "reforma", "type": "concepto", "pattern": r"reforma agraria"},
-                                           {"name": "tierra", "type": "concepto", "pattern": r"\btierra\b"}],
-                               min_co=1, min_npmi=-1, formats=[])
-    assert c["networks"]["LT"]["N"] == 4
-    assert "mention_network" in L.methods_networks()
+    actors = [{"name": "Uno", "type": "persona", "pattern": r"\buno\b"},
+              {"name": "Presidencia", "type": "institucion", "pattern": r"\bpresidencia\b"}]
+    c = L.comention_network("palabra", actors, min_co=1, min_npmi=-1, layout="rings", max_node_size=20,
+                            output_dir=str(tmp_path / "co"), formats=["html"])
+    assert c["networks"]["LT"]["N"] == 4                               # SUMARIO and COMENTARIOS are not speech
+    assert '"layout":"rings"' in open(c["files"][0], encoding="utf-8").read().replace(" ", "")
+    with pytest.raises(ValueError, match="actors only"):               # concepts are not actors
+        L.comention_network("palabra", [{"name": "reforma", "type": "concepto", "pattern": r"reforma agraria"}])
+    w = L.cooccurrence_network("palabra", formats=[])["networks"]["LT"]
+    assert w["N"] == 4 and "warning" in w                              # too few words for a lexicon
+    assert w["parameters"]["expressions"]["used"] is False             # no expression tables for this corpus
+    with pytest.raises(ValueError, match="comention_network"):         # words find themselves; actors go apart
+        L.cooccurrence_network("palabra", entities=actors)
+    m = L.methods_networks()
+    assert "comention_network" in m and "mention_network" in m and m.startswith("# ")
 
 
 def test_connectedness_weights_and_paths():

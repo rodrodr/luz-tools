@@ -43,10 +43,14 @@ How to work with it:
    no gender, race or committee variable). Topic, title and defence of
    each measure were assigned with language models and human review. Some signature lists are
    truncated in the Diario, so their edges are missing.
-9. Networks on a library: `cooccurrence_network` (entities mentioned in the same intervention, by whom)
-   and `mention_network` (who names whom on the floor; the register has no sex, so homonyms are told
-   apart by a given name or party written next to the name, or listed apart). Method: resource
-   luz://methods/networks.
+9. Networks on a library, three kinds that answer different questions and are never mixed:
+   `cooccurrence_network` = WORDS: the library's characteristic words that occur together, clustered
+   into themes (what is talked about; it finds the words itself); `comention_network` = ACTORS: people
+   and institutions you list that are mentioned in the same intervention, by whom (without `entities`
+   it proposes candidates to confirm); `mention_network` = who names whom on the floor (the register
+   has no sex, so homonyms are told apart by a given name or party written next to the name, or listed
+   apart). Never pass words or concepts as entities. All three write files only to an ABSOLUTE
+   `output_dir`. Method: resource luz://methods/networks.
 10. Row identifiers are stable within a version (Luz V3 renumbered every row). Cite each dataset
    with its version (`how_to_cite`).
 """
@@ -58,7 +62,7 @@ LOGGED = {"query_sql", "search_text", "term_frequency", "ngram_viewer", "term_co
           "get_measure", "coauthorship_network", "deputy_neighbors", "cross_group_coauthorship",
           "network_metrics", "structural_roles", "connectedness", "brokerage_roles", "transpartisan_cosigning",
           "homophily", "block_density", "assortativity", "speech_by_network", "deputy_profile",
-          "cooccurrence_network", "mention_network"}
+          "cooccurrence_network", "comention_network", "mention_network"}
 
 _server = Server(name="luz", instructions=INSTRUCTIONS)
 mcp = Tools(_server, make_before(LOGGED, "luz-mcp"))
@@ -625,15 +629,68 @@ Groups = Annotated[dict[str, list[str]] | None, Field(
 OutDir = Annotated[str | None, Field(description="ABSOLUTE folder for the files (HTML, CSV, JSON, summary)")]
 Formats = Annotated[list[Literal["html", "csv", "json", "md"]] | None, Field(
     description="Files to write in output_dir (default all four)")]
+EntitySpec = Annotated[list[dict] | None, Field(
+    description="Actors [{name, type: persona|institucion, pattern, exclude?}]: people and institutions only (words "
+                "and ideas are cooccurrence_network's nodes). pattern and exclude are regular expressions (RE2: no "
+                "look-arounds) over lower-case, accent-free text, e.g. '\\bguardia civil\\b|\\bbenemerita\\b'. A "
+                "match inside `exclude`, or inside a LONGER match of another actor, does not count. Omit to get "
+                "candidates first")]
+NodeSize = Annotated[float, Field(ge=4, le=40, description="Largest node radius in the page, in px on screen (nodes "
+                                                            "keep their size when zooming); the page has a control")]
+EdgeWidth = Annotated[float, Field(ge=0.5, le=6, description="Widest line in the page, in px (lines stay thin: "
+                                                              "weights are read in the tooltips and tables)")]
+Layout = Annotated[Literal["force", "clusters", "rings"], Field(
+    description="Layout the page opens with (it can be switched there): 'force'; 'clusters', each group (theme, "
+                "community, party) as a separate disc, kept apart; 'rings', the Diarios Explorer's centrifugal "
+                "layout: rings by number of connections (the most connected in the centre), sectors by group")]
 
 
 @mcp.tool(annotations=WRITE_LOCAL)
 def cooccurrence_network(
     library: Annotated[str, Field(description="Library name (the network is built on its interventions)")],
-    entities: Annotated[list[dict] | None, Field(
-        description="[{name, type: persona|institucion|concepto, pattern (regex on lower case without accents), "
-                    "exclude}]. A match inside a longer match of another entity does not count. Omit to get "
-                    "candidates first")] = None,
+    vocabulary: Annotated[int, Field(ge=3, le=500, description="Terms of the library's lexicon used as nodes "
+                                                               "(the most over-used against the rest of the corpus)")] = 250,
+    unit: Annotated[Literal["intervention", "fragment"], Field(
+        description="Unit of context: the whole intervention, or consecutive fragments of `fragment` tokens")] = "intervention",
+    fragment: Annotated[int, Field(ge=5, le=200)] = 20,
+    neighbours: Annotated[int, Field(ge=1, le=50, description="Each term keeps its k strongest edges (by G²)")] = 10,
+    resolution: Annotated[float, Field(gt=0, le=5, description="Leiden resolution γ: higher, more and smaller "
+                                                                "themes (0.6 / 1 / 1.6 in the explorer)")] = 1.0,
+    seed: int = 1,
+    exclude: Annotated[list[str] | None, Field(description="Terms to leave out after reading the themes (any case or "
+                                                           "accents), e.g. deputies' surnames when the question is "
+                                                           "what is talked about")] = None,
+    speech_only: Annotated[bool, Field(description="Leave out stage directions in brackets and upper-case lines "
+                                                   "(vote lists, headers) inside the speech rows")] = True,
+    date_from: DateFrom = None, date_to: DateTo = None,
+    exclude_chair: ExcludeChair = False, max_turn_words: MaxTurnWords = None,
+    output_dir: OutDir = None, formats: Formats = None, overwrite: bool = False,
+    max_node_size: NodeSize = 12,
+    max_edge_width: EdgeWidth = 1.5,
+    layout: Layout = "force",
+    entities: Annotated[list[dict] | None, Field(description="Not accepted: this network finds its words itself. "
+                                                             "Actors go to comention_network")] = None,
+) -> dict:
+    """Network of WORDS of a library and its themes: the library's characteristic words (its lexicon against
+    the rest of Luz y Taquígrafos), joined when they occur in the same intervention (or fragment) more than
+    chance (signed G², each term's k strongest neighbours, weight = observed/expected), clustered by Leiden
+    into themes. Per theme: terms, coverage, words of the parties (per 1,000 of their words) and the
+    interventions to read first. The Diarios Explorer's method; single words only, since no table of
+    multi-word expressions is published for this corpus. Only speech rows (dm_speech = 1). Writes an
+    interactive HTML, CSV, JSON and a summary. Not for people or institutions (comention_network) nor for
+    who names whom (mention_network)."""
+    f = _F(date_from, date_to, exclude_chair=exclude_chair, max_turn_words=max_turn_words, library=library)
+    return networks.cooccurrence_network(
+        f, vocabulary=vocabulary, unit=unit, fragment=fragment, neighbours=neighbours, resolution=resolution,
+        seed=seed, exclude=exclude, expressions=False, speech_only=speech_only, output_dir=output_dir,
+        formats=formats, overwrite=overwrite, max_node_size=max_node_size, max_edge_width=max_edge_width,
+        layout=layout, entities=entities)
+
+
+@mcp.tool(annotations=WRITE_LOCAL)
+def comention_network(
+    library: Annotated[str, Field(description="Library name (the network is built on its interventions)")],
+    entities: EntitySpec = None,
     groups: Groups = None,
     group_by: GroupBy = "reg_family",
     date_from: DateFrom = None, date_to: DateTo = None,
@@ -646,15 +703,22 @@ def cooccurrence_network(
     kwic_per_entity: Annotated[int, Field(ge=0, le=20)] = 5,
     seed: int = 1,
     output_dir: OutDir = None, formats: Formats = None, overwrite: bool = False,
+    max_node_size: NodeSize = 12,
+    max_edge_width: EdgeWidth = 1.5,
+    layout: Layout = "force",
 ) -> dict:
-    """Network of entities (people, institutions, concepts) mentioned in the same intervention of a
-    library: co (volume), NPMI (affinity), Jaccard, each entity's bias between two groups, Leiden
-    communities, centralities, examples and ambiguity warnings. Writes an interactive HTML (light/dark,
-    accessible, with tables), CSV, JSON and a summary. Without `entities` it proposes candidates and
-    builds nothing until you confirm them."""
+    """Network of ACTORS (people and institutions) mentioned in the same intervention of a library: co
+    (volume), NPMI (affinity), Jaccard, counts by group and each actor's bias between two groups, Leiden
+    communities, centralities, examples (KWIC) and ambiguity warnings. Writes an interactive HTML (light/
+    dark, accessible, with tables), CSV, JSON and a summary. Without `entities` it proposes candidates
+    (proper names, acronyms) and builds nothing until you confirm them. Words and ideas are not actors:
+    their network is cooccurrence_network."""
     f = _F(date_from, date_to, exclude_chair=exclude_chair, max_turn_words=max_turn_words, library=library)
-    return networks.cooccurrence_network(f, entities, groups, group_by, min_co, min_npmi, max_nodes, max_entities,
-                                         kwic_per_entity, seed, output_dir, formats, overwrite)
+    return networks.comention_network(
+        f, entities=entities, groups=groups, group_by=group_by, min_co=min_co, min_npmi=min_npmi,
+        max_nodes=max_nodes, max_entities=max_entities, kwic_per_entity=kwic_per_entity, seed=seed,
+        output_dir=output_dir, formats=formats, overwrite=overwrite, pooled=False, max_node_size=max_node_size,
+        max_edge_width=max_edge_width, layout=layout)
 
 
 @mcp.tool(annotations=WRITE_LOCAL)
@@ -680,6 +744,9 @@ def mention_network(
     validation_sample: Annotated[int, Field(ge=0, le=1000, description="Write a random sample of N resolved "
                                                                         "mentions to check by hand")] = 0,
     output_dir: OutDir = None, formats: Formats = None, overwrite: bool = False,
+    max_node_size: NodeSize = 12,
+    max_edge_width: EdgeWidth = 1.5,
+    layout: Layout = "force",
 ) -> dict:
     """Directed network of who names whom in a library: speaker → deputy in office that day (from the
     register) or → an external actor you declare. Separates talking about someone from speaking to them,
@@ -687,16 +754,30 @@ def mention_network(
     strength, PageRank, reciprocity, Leiden communities, a group → group matrix, E-I and asymmetric pairs;
     interactive HTML, CSV, JSON and a summary."""
     f = _F(date_from, date_to, exclude_chair=exclude_chair, max_turn_words=max_turn_words, library=library)
-    return networks.mention_network(f, target_scope, external_actors, mention_kinds, groups, group_by,
-                                    min_mentions, min_speakers, top_n, seed, validation_sample, output_dir,
-                                    formats, overwrite, honorifics)
+    return networks.mention_network(
+        f, target_scope=target_scope, external_actors=external_actors, mention_kinds=mention_kinds, groups=groups,
+        group_by=group_by, min_mentions=min_mentions, min_speakers=min_speakers, top_n=top_n, seed=seed,
+        validation_sample=validation_sample, output_dir=output_dir, formats=formats, overwrite=overwrite,
+        honorifics=honorifics, max_node_size=max_node_size, max_edge_width=max_edge_width, layout=layout)
+
+
+METHODS_PREFACE = """\
+> **In luz-mcp.** One dataset, so each tool builds one network (the engine's «one per country»). The word
+> network uses single words: no table of multi-word expressions is published for Luz y Taquígrafos, and its
+> lexicon is measured against the rest of this corpus. Groups are the Luz labels (`party`, `party_family`,
+> `ideology`) or the register's (`reg_party`, `reg_family`, `reg_ideology`); there is no sex variable, so
+> nothing is broken down by sex and namesakes are told apart by a given name or party only.
+
+"""
 
 
 @_server.resource("luz://methods/networks", mime_type="text/markdown")
 def methods_networks() -> str:
-    """How cooccurrence_network and mention_network are built (the engine's method document)."""
+    """How cooccurrence_network, comention_network and mention_network are built (the engine's method
+    document, with what differs in this collection)."""
     from importlib.resources import files
-    return files("parlaibero_mcp").joinpath("methods_networks.md").read_text(encoding="utf-8")
+    title, _, rest = files("parlaibero_mcp").joinpath("methods_networks.md").read_text(encoding="utf-8").partition("\n")
+    return f"{title}\n\n{METHODS_PREFACE}{rest.lstrip()}"
 
 
 @_server.resource("luz://about", mime_type="text/markdown")

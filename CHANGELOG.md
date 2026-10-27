@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 · 2026-10-27
+
+Las redes de parlaibero-mcp 0.6 (requiere `parlaibero-mcp>=0.6,<0.7`): tres redes que responden a preguntas
+distintas y no se mezclan.
+
+- `cooccurrence_network` (**cambia la interfaz**: ya no recibe `entities`) es ahora la red de PALABRAS: las
+  palabras características de la biblioteca (su léxico contra el resto de Luz y Taquígrafos, G² con signo
+  ≥ 10,83), unidas cuando aparecen en la misma intervención o fragmento más de lo esperado, y agrupadas en
+  temas con Leiden; el método del Diarios Explorer. Por tema, sus palabras, su cobertura, las palabras de cada
+  partido por cada mil que dice y las intervenciones que leer primero. Palabras sueltas: no hay publicada una
+  tabla de expresiones multipalabra para este corpus, así que la herramienta no la busca. Solo filas de habla
+  (`dm_speech = 1`).
+- `comention_network` (nueva) es la antigua red de entidades, solo para personas e instituciones: el tipo
+  `concepto` desaparece y se rechaza (las palabras e ideas van a `cooccurrence_network`).
+- Las tres redes, `mention_network` incluida, reciben `layout` (`force`, `clusters` o `rings`, el trazado
+  centrífugo del Diarios Explorer), `max_node_size` y `max_edge_width`; la página permite cambiarlos.
+- El recurso `luz://methods/networks` documenta las tres, con una nota sobre lo que cambia en esta colección.
+
 ## 0.4.0 · 2026-10-19 · publicada en PyPI
 
 - `transpartisan_cosigning` (**cambia la interfaz**: desaparece `threshold`): cada medida es unipartidista,

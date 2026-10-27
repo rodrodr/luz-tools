@@ -103,8 +103,10 @@ uvx luz-mcp download
   cada familia sobre sí misma?»*: `homophily`, `block_density` y `assortativity`
 - *«¿Hablan distinto en el pleno los diputados que articulan la red y los que se quedan en su
   partido?»*: `speech_by_network` y `distinctive_words`
-- *«En los debates de la reforma agraria, ¿qué instituciones y conceptos aparecen juntos, y cuáles
-  mencionan más las izquierdas que las derechas?»*: `library_create` y `cooccurrence_network`
+- *«En los debates de la reforma agraria, ¿de qué temas se habla y qué grupos hablan más de cada uno?»*:
+  `library_create` y `cooccurrence_network`
+- *«¿Qué personas e instituciones se mencionan juntas en esos debates, y cuáles mencionan más las
+  izquierdas que las derechas?»*: `comention_network`
 - *«¿Quién nombra a quién en esos debates, y cuánto se nombran los grupos entre sí?»*: `mention_network`
 
 ## Herramientas
@@ -119,7 +121,7 @@ uvx luz-mcp download
 | métricas | `network_metrics` · `structural_roles` (las publicadas, sin recalcular) · `connectedness` (Fowler 2006, calculada aquí desde las firmas; exporta CSV o GraphML) |
 | grupos en la red | `brokerage_roles` (roles de Gould y Fernandez) · `transpartisan_cosigning` (cofirma entre partidos, familias o regiones) · `homophily` (homofilia diádica, con QAP) · `block_density` (densidades intra- e interbloque e imagen) · `assortativity` (asortatividad nominal de Newman). Calculadas aquí desde las firmas, una red por legislatura |
 | discurso × red | `speech_by_network` · `deputy_profile` |
-| redes sobre una biblioteca | `cooccurrence_network` (entidades mencionadas en la misma intervención) · `mention_network` (quién nombra a quién en el pleno). Escriben una página HTML interactiva, CSV, JSON y un resumen en la carpeta absoluta que se indique; el método está en el recurso `luz://methods/networks` |
+| redes sobre una biblioteca | `cooccurrence_network` (palabras que aparecen juntas, agrupadas en temas) · `comention_network` (personas e instituciones mencionadas en la misma intervención) · `mention_network` (quién nombra a quién en el pleno). Escriben una página HTML interactiva, CSV, JSON y un resumen en la carpeta absoluta que se indique; el método está en el recurso `luz://methods/networks` |
 | reproducibilidad | `query_sql` (SQL de solo lectura) · `export_result` · `query_log` |
 
 ## Lo que conviene saber
@@ -175,6 +177,10 @@ uvx luz-mcp download
 - **`mention_network` no puede separar homónimos por sexo,** porque no hay variable de sexo. Los separa
   por el nombre de pila o el partido escritos junto al apellido; lo que sigue siendo ambiguo se lista
   aparte y no se asigna. Las acotaciones del Diario entre paréntesis («(El Sr. X: …)») no cuentan.
+- **Tres redes sobre una biblioteca, que no se mezclan:** `cooccurrence_network` (palabras que aparecen
+  juntas, agrupadas en temas; palabras sueltas, porque no hay publicada una tabla de expresiones
+  multipalabra para este corpus), `comention_network` (personas e instituciones mencionadas en la misma
+  intervención) y `mention_network` (quién nombra a quién).
 - **La presidencia queda fuera de `speech_by_network` por defecto.** No firma iniciativas, así que
   aparece entre los diputados aislados de la red, pero habla en todas las sesiones para dar la
   palabra.
@@ -270,7 +276,9 @@ The tools are listed in the table above. What to keep in mind:
 - **Some signature lists are truncated.**
 - **The chair is left out of `speech_by_network` by default.** It signs no initiatives but speaks
   in every sitting.
-- **Networks on a library:** `cooccurrence_network` (entities mentioned in the same intervention) and
+- **Networks on a library, three kinds never mixed:** `cooccurrence_network` (words that occur together,
+  clustered into themes; single words, since no table of multi-word expressions is published for this
+  corpus), `comention_network` (people and institutions mentioned in the same intervention) and
   `mention_network` (who names whom). With no sex variable, `mention_network` tells namesakes apart by a
   given name or party written next to the surname, and lists the rest apart. Method: resource
   `luz://methods/networks`.
