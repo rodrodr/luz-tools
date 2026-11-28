@@ -89,8 +89,10 @@ SpeechOnly = Annotated[bool, Field(description="Only rows with dm_speech = 1 (re
 ExcludeChair = Annotated[bool, Field(description="Leave out the presiding officer's turns")]
 MaxTurnWords = Annotated[int | None, Field(ge=100, description="Leave out turns longer than this many words")]
 Library = Annotated[str | None, Field(description="Name of a library (see library_describe): only its interventions")]
-Terms = Annotated[str, Field(description="Comma-separated series; '+' sums variants; '*' ends a prefix. Whole words, "
-                                         "case- and accent-insensitive.")]
+Terms = Annotated[str, Field(description="Comma-separated series; '+' joins variants into one series; '*' ends a "
+                                         "prefix. Whole words, case- and accent-insensitive: do not add accent or "
+                                         "case variants ('republica' is already 'república'). A stretch of text "
+                                         "matched by several variants counts once.")]
 Deputy = Annotated[str, Field(description="id_dip (= id_dep of the speeches) or part of the name")]
 Legislature = Annotated[Literal["1931-1933", "1933-1936", "1936-1939"] | None, Field(
     description="Legislature (Afinidades labels; 1933-1936 is Luz's 1933-1935)")]
@@ -235,7 +237,9 @@ def term_counter(terms: Terms, date_from: DateFrom = None, date_to: DateTo = Non
 
 @mcp.tool(annotations=READ)
 def term_frequency(
-    pattern: Annotated[str, Field(description="Word or phrase; '+' sums variants, '*' ends a prefix")],
+    pattern: Annotated[str, Field(description="Word or phrase; '+' joins variants, '*' ends a prefix. Whole "
+                                              "words, case- and accent-insensitive (no need to add accent "
+                                              "variants); text matched by several variants counts once")],
     by: Annotated[Literal["year", "legislature", "party", "party_family", "ideology", "reg_party", "reg_family",
                           "reg_ideology", "speaker", "session"], Field(description="Grouping")] = "year",
     date_from: DateFrom = None, date_to: DateTo = None, party: Party = None, party_family: Family = None,
@@ -335,7 +339,8 @@ def query_log(last: Annotated[int, Field(ge=1, le=5000)] = 50,
 def library_create(
     name: Annotated[str, Field(description="Library name")],
     terms: Annotated[str | None, Field(description="An intervention enters if it uses ANY of these (comma or '+', "
-                                                   "'*' prefix)")] = None,
+                                                   "'*' prefix; no need to add accent variants; text matched by "
+                                                   "several counts once toward min_occurrences)")] = None,
     regex: bool = False,
     min_occurrences: Annotated[int, Field(ge=1, le=100, description="2-3 keeps those that discuss the topic")] = 1,
     date_from: DateFrom = None, date_to: DateTo = None,

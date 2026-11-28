@@ -2,7 +2,7 @@
 
 ## 0.5.0 · 2026-10-27
 
-Las redes de parlaibero-mcp 0.6 y la lectura de sus temas (requiere `parlaibero-mcp>=0.6.1,<0.7`): tres redes que
+Las redes de parlaibero-mcp 0.6 y la lectura de sus temas (requiere `parlaibero-mcp>=0.6.2,<0.7`): tres redes que
 responden a preguntas distintas y no se mezclan, y tres herramientas para leer los temas de la de palabras.
 
 - `cooccurrence_network` (**cambia la interfaz**: ya no recibe `entities`) es ahora la red de PALABRAS: las
@@ -25,6 +25,11 @@ responden a preguntas distintas y no se mezclan, y tres herramientas para leer l
   - `theme_report`: el informe que interpreta los temas para quien investiga. El agente escribe el texto, con
     marcadores en lugar de cifras y referencias a las citas del codebook; el motor pone las cifras, vuelve a
     comprobar las citas y genera el `.md` y el `.html`, con tres figuras y sus tablas.
+- **Las variantes con `+` cuentan cada ocurrencia una vez**, con el motor de parlaibero-mcp 0.6.2. Hasta la 0.6.1,
+  un tramo de texto que encontraban varias variantes contaba una vez por cada una: así pasaba en `term_frequency`,
+  `ngram_viewer`, `term_counter` y en el umbral `min_occurrences` de `library_create`. Las descripciones de esas
+  herramientas ya no dicen que `+` «suma», y advierten que no hace falta añadir variantes de tilde o de mayúsculas.
+  Por eso el requisito sube a `parlaibero-mcp>=0.6.2`.
 - El recurso `luz://methods/networks` documenta las tres redes y la lectura de temas (§ 4), con una nota sobre lo que
   cambia en esta colección.
 
