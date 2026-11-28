@@ -192,7 +192,7 @@ uvx luz-mcp download
   aparece entre los diputados aislados de la red, pero habla en todas las sesiones para dar la
   palabra.
 - **Bibliotecas y explorador.** Las bibliotecas se exportan para el
-  [explorador de Luz y Taquígrafos](https://rodrodr.github.io/luz_explorer) con los números de
+  [explorador de Luz y Taquígrafos](https://luz-explora.parlaibero.es/) con los números de
   fila de la **versión 3**. Hay que importarlas allí con el CSV de la versión 3 cargado: el
   explorador acepta también la versión 2, y en ella los mismos números son otras intervenciones.
 

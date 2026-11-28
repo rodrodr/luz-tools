@@ -87,7 +87,7 @@ LUZ = engine_profile.Profile(
     # engine builds V3 and round-trips a library written here); the version travels in `fuente`
     explorer_corpus=lambda code: "2REP_Diaries",
     explorer_name="Luz y Taquígrafos Explorer",
-    explorer_url="https://rodrodr.github.io/luz_explorer",
+    explorer_url="https://luz-explora.parlaibero.es/",
     after_import=_after_import,
     package="luz-mcp",
     repository="https://github.com/rodrodr/luz-tools",
