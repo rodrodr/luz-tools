@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.1 · 2026-12-21
+## 0.5.1 · 2026-12-21 · publicada en PyPI
 
 - **Las variantes con `+` cuentan cada ocurrencia una vez**, con el motor de parlaibero-mcp 0.6.2. Hasta la 0.6.1,
   un tramo de texto que encontraban varias variantes contaba una vez por cada una: así pasaba en `term_frequency`,
