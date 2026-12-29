@@ -229,6 +229,11 @@ exportación son el mismo código. Este paquete añade:
 uv run --with pytest pytest     # pruebas sin red
 ```
 
+**Al publicar una versión nueva de los datos en Dataverse**, hay que actualizar también la copia que usa el conector
+cuando Dataverse no responde: `uv run construir.py --publicar LT AE` en
+[`parlaibero-datos`](https://github.com/rodrodr/parlaibero-datos#al-publicar-una-versión-nueva-en-dataverse). No hace
+falta una versión nueva del conector.
+
 ## Cita y licencia
 
 Cite cada conjunto con su versión (`how_to_cite`):
