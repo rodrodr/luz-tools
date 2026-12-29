@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 dist/
 uv.lock
+!extension/paquete/uv.lock
 .env
 .pytest_cache/
 .DS_Store

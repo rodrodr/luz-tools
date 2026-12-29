@@ -1,5 +1,10 @@
 # Changelog
 
+## Extensión de Claude Desktop · 2026-12-29
+
+`extension/`: el conector (0.5.1, sin cambios) en un archivo `.mcpb` que se instala en Claude Desktop con doble clic,
+adjunto a la *release* de GitHub. El LÉAME lo pone como primera opción.
+
 ## 0.5.1 · 2026-12-21 · publicada en PyPI
 
 - **Las variantes con `+` cuentan cada ocurrencia una vez**, con el motor de parlaibero-mcp 0.6.2. Hasta la 0.6.1,

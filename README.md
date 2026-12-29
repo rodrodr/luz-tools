@@ -19,7 +19,19 @@ dijo en el pleno.
 
 ## Instalación
 
-Requisito: [uv](https://docs.astral.sh/uv/getting-started/installation/). El paquete está en
+**Claude Desktop, sin Terminal**
+
+1. [**Descargue la extensión**](https://github.com/rodrodr/luz-tools/releases/latest/download/Luz-y-Taquigrafos.mcpb) (Mac y Windows).
+2. Ábrala con doble clic. Si no responde, arrástrela a la ventana de Claude.
+3. Pulse «Instalar» y pida, por ejemplo: *«Descarga los datos y dime cómo evoluciona “reforma agraria” frente a “orden público” entre 1931 y 1936»*.
+
+No hace falta instalar nada más: Claude pone Python. La primera vez tarda un poco, mientras baja el conector.
+
+- **Para actualizar**, descargue otra vez la extensión y ábrala.
+- **Si ya lo tenía configurado a mano**, quite antes su bloque de `claude_desktop_config.json`; si no, aparecerá dos veces.
+- **En cuentas Team o Enterprise**, la organización puede tener bloqueadas las extensiones. Pida que la autoricen o use la configuración a mano.
+
+**Los demás programas** necesitan [uv](https://docs.astral.sh/uv/getting-started/installation/). El paquete está en
 [PyPI](https://pypi.org/project/luz-mcp/), así que no hace falta clonar nada.
 
 **Claude Code**
@@ -45,6 +57,12 @@ args = ["luz-mcp"]
 
 ChatGPT en la web solo admite servidores remotos, así que no puede usar este.
 
+**VS Code**
+
+```bash
+code --add-mcp '{"name":"luz","command":"uvx","args":["luz-mcp"]}'
+```
+
 **OpenCode** (`~/.config/opencode/opencode.json`, dentro del bloque `"mcp"`, junto a los servidores
 que ya tenga):
 
@@ -57,7 +75,7 @@ que ya tenga):
 ```
 
 **Antigravity** (`~/.gemini/config/mcp_config.json`, o *MCP Servers → Manage → View raw config*),
-**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`), **Gemini CLI**
+**Claude Desktop** sin la extensión (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`), **Gemini CLI**
 (`~/.gemini/settings.json`), **Windsurf** y la mayoría de los demás clientes usan este bloque:
 
 ```json
@@ -241,6 +259,20 @@ Both are in Harvard Dataverse under CC BY 4.0, and the server joins them. From a
 to the debate where the measure was read and defended; from a deputy's position in the network, to
 what that deputy said on the floor.
 
+**Claude Desktop, no terminal needed**
+
+1. [**Download the extension**](https://github.com/rodrodr/luz-tools/releases/latest/download/Luz-y-Taquigrafos.mcpb) (Mac and Windows).
+2. Double-click it. If nothing happens, drag it into the Claude window.
+3. Click “Install” and ask, for example: *“Download the data and tell me how “reforma agraria” evolves against “orden público” between 1931 and 1936”*.
+
+There is nothing else to install: Claude supplies Python. The first start takes a little longer, while it fetches the connector.
+
+- **To update**, download the extension again and open it.
+- **If you had already set it up by hand**, first remove its block from `claude_desktop_config.json`; otherwise it will appear twice.
+- **On Team or Enterprise accounts**, the organisation may block extensions. Ask for it to be allowed, or configure the server by hand.
+
+**Every other program** needs [uv](https://docs.astral.sh/uv/getting-started/installation/):
+
 ```bash
 claude mcp add luz -s user -- uvx luz-mcp     # Claude Code
 codex mcp add luz -- uvx luz-mcp              # Codex CLI and the ChatGPT desktop app
@@ -253,7 +285,13 @@ uvx luz-mcp download                          # the data, once (about 210 MB, in
 { "mcp": { "luz": { "type": "local", "command": ["uvx", "luz-mcp"], "enabled": true } } }
 ```
 
-**Antigravity, Claude Desktop, Cursor, Gemini CLI, Windsurf** and most other clients:
+**VS Code**
+
+```bash
+code --add-mcp '{"name":"luz","command":"uvx","args":["luz-mcp"]}'
+```
+
+**Antigravity, Cursor, Gemini CLI, Windsurf** and most other clients:
 
 ```json
 { "mcpServers": { "luz": { "command": "uvx", "args": ["luz-mcp"] } } }

@@ -1,0 +1,244 @@
+{
+  "manifest_version": "0.4",
+  "version": "0.5.1",
+  "name": "luz",
+  "display_name": "Luz y Taquígrafos",
+  "description": "Los debates y las firmas de las Cortes de la Segunda República, para preguntarles con sus palabras",
+  "long_description": "Pregunte, con sus palabras, por dos bases del Congreso de los Diputados de la Segunda República: **Luz y Taquígrafos**, los debates del pleno entre 1931 y 1939 y cinco sesiones del exilio en 1945, y **Afinidades Elegidas**, las iniciativas firmadas en común y la red de quién firmó con quién.\n\n**Para empezar.** Escriba, por ejemplo: «Descarga los datos y dime cómo evoluciona \"reforma agraria\" frente a \"orden público\" entre 1931 y 1936».\n\n**Qué se guarda en su equipo.** Las dos bases, que se bajan una vez de Harvard Dataverse (unos 210 MB), en la carpeta `.luz` de su usuario.\n\n**Qué sale de su equipo.** Su pregunta, y lo que Claude lee para contestarla, le llegan a Anthropic, como en cualquier conversación. A este proyecto no le llega nada.\n\n**Antes de citar.** Un asistente puede equivocarse. Compruebe el pasaje en el Diario de Sesiones.\n\nDatos: CC BY 4.0. Programa: MIT.",
+  "author": {
+    "name": "Rodrigo Rodrigues-Silveira",
+    "url": "https://luz.parlaibero.es/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rodrodr/luz-tools"
+  },
+  "homepage": "https://luz.parlaibero.es/",
+  "documentation": "https://luz.parlaibero.es/es/asistente/",
+  "support": "https://github.com/rodrodr/luz-tools/issues",
+  "keywords": [
+    "Segunda República",
+    "Cortes",
+    "debates",
+    "Diario de Sesiones",
+    "coautorías",
+    "redes",
+    "corpus"
+  ],
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "src/server.py"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "list_datasets",
+      "description": "Las dos bases: qué hay y qué está ya descargado"
+    },
+    {
+      "name": "download_data",
+      "description": "Descarga las dos bases desde Harvard Dataverse"
+    },
+    {
+      "name": "get_documentation",
+      "description": "La documentación depositada con las bases"
+    },
+    {
+      "name": "how_to_cite",
+      "description": "La cita de cada base, con su DOI y su versión"
+    },
+    {
+      "name": "describe_data",
+      "description": "Las tablas y sus columnas"
+    },
+    {
+      "name": "coverage",
+      "description": "La base antes de leer una tendencia: sesiones y palabras por año o legislatura"
+    },
+    {
+      "name": "ngram_viewer",
+      "description": "Palabras y frases a lo largo del tiempo, con su gráfico"
+    },
+    {
+      "name": "term_counter",
+      "description": "Cuántas veces se dice un término, quién lo dice y cuándo aparece por primera vez"
+    },
+    {
+      "name": "term_frequency",
+      "description": "Un término por año, legislatura, partido, familia, orador o sesión"
+    },
+    {
+      "name": "share_of_voice",
+      "description": "Cuánto habla cada grupo frente a sus escaños"
+    },
+    {
+      "name": "distinctive_words",
+      "description": "Las palabras que más distinguen a dos grupos"
+    },
+    {
+      "name": "kwic",
+      "description": "Un término en su contexto, línea a línea"
+    },
+    {
+      "name": "collocations",
+      "description": "Las palabras que acompañan a un término"
+    },
+    {
+      "name": "search_text",
+      "description": "Busca pasajes en los debates"
+    },
+    {
+      "name": "get_intervention",
+      "description": "Lee una intervención completa, con las de alrededor"
+    },
+    {
+      "name": "get_session",
+      "description": "Lee una sesión"
+    },
+    {
+      "name": "search_measures",
+      "description": "Busca iniciativas firmadas en común, por tema, fecha o firmante"
+    },
+    {
+      "name": "get_measure",
+      "description": "Una iniciativa entera: su texto, sus firmas y el debate en que se leyó"
+    },
+    {
+      "name": "coauthorship_network",
+      "description": "La red de quién firma con quién"
+    },
+    {
+      "name": "deputy_neighbors",
+      "description": "Con quién firma un diputado"
+    },
+    {
+      "name": "deputy_profile",
+      "description": "Un diputado: sus escaños, lo que dijo y su lugar en la red"
+    },
+    {
+      "name": "cross_group_coauthorship",
+      "description": "Las firmas que cruzan de un partido o una familia a otra"
+    },
+    {
+      "name": "network_metrics",
+      "description": "Las métricas de red publicadas"
+    },
+    {
+      "name": "structural_roles",
+      "description": "Los papeles de los diputados en la red"
+    },
+    {
+      "name": "connectedness",
+      "description": "Cuánto apoyo recibe cada diputado de los demás firmantes (Fowler, 2006)"
+    },
+    {
+      "name": "brokerage_roles",
+      "description": "Quién hace de intermediario entre grupos (Gould y Fernandez, 1989)"
+    },
+    {
+      "name": "transpartisan_cosigning",
+      "description": "Qué iniciativas reúnen firmas de varios partidos"
+    },
+    {
+      "name": "homophily",
+      "description": "Si firman juntos los que se parecen"
+    },
+    {
+      "name": "block_density",
+      "description": "Cuánto se cierra cada grupo sobre sí mismo"
+    },
+    {
+      "name": "assortativity",
+      "description": "Una sola medida de cuánto firma cada cual con los suyos"
+    },
+    {
+      "name": "speech_by_network",
+      "description": "Reúne los discursos según el lugar en la red"
+    },
+    {
+      "name": "query_sql",
+      "description": "Consultas SQL de solo lectura"
+    },
+    {
+      "name": "export_result",
+      "description": "Guarda un resultado como tabla (CSV o Parquet)"
+    },
+    {
+      "name": "query_log",
+      "description": "Todo lo consultado y la nota de métodos"
+    },
+    {
+      "name": "library_create",
+      "description": "Reúne las intervenciones de un tema, un periodo o un grupo"
+    },
+    {
+      "name": "library_describe",
+      "description": "Qué hay en una biblioteca, antes de comparar"
+    },
+    {
+      "name": "library_edit",
+      "description": "Añade o quita intervenciones de una biblioteca"
+    },
+    {
+      "name": "library_combine",
+      "description": "Une, cruza o resta dos bibliotecas"
+    },
+    {
+      "name": "library_rebuild",
+      "description": "Rehace una biblioteca con una edición nueva de los datos"
+    },
+    {
+      "name": "library_export",
+      "description": "Lleva una biblioteca al explorador"
+    },
+    {
+      "name": "library_import",
+      "description": "Trae una biblioteca del explorador"
+    },
+    {
+      "name": "library_delete",
+      "description": "Borra una biblioteca"
+    },
+    {
+      "name": "cooccurrence_network",
+      "description": "Red de palabras: los temas de una biblioteca"
+    },
+    {
+      "name": "comention_network",
+      "description": "Red de actores que se mencionan juntos"
+    },
+    {
+      "name": "mention_network",
+      "description": "Red de quién nombra a quién en el pleno"
+    },
+    {
+      "name": "theme_dossier",
+      "description": "Las pruebas para leer cada tema de una red"
+    },
+    {
+      "name": "check_codebook",
+      "description": "Comprueba las citas y el acuerdo de un libro de códigos"
+    },
+    {
+      "name": "theme_report",
+      "description": "Informe que interpreta los temas de una red"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ]
+  }
+}
