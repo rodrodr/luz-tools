@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.2 · 2026-12-29
+## 0.5.2 · 2026-12-29 · publicada en PyPI
 
 - **Los datos se pueden descargar aunque Harvard Dataverse esté caído.** Se pregunta primero a Dataverse y, si falla,
   los mismos archivos vienen de [parlaibero-datos](https://github.com/rodrodr/parlaibero-datos), una copia exacta que

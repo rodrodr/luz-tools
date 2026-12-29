@@ -285,25 +285,25 @@ wheels = [
 
 [[package]]
 name = "luz-extension"
-version = "0.5.1"
+version = "0.5.2"
 source = { virtual = "." }
 dependencies = [
     { name = "luz-mcp" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "luz-mcp", specifier = "==0.5.1" }]
+requires-dist = [{ name = "luz-mcp", specifier = "==0.5.2" }]
 
 [[package]]
 name = "luz-mcp"
-version = "0.5.1"
+version = "0.5.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "parlaibero-mcp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/d2/0041c74ba679b85c2e7ab8d60042ca53142d8bc6c0f67808bc8dc4202b89/luz_mcp-0.5.1.tar.gz", hash = "sha256:341136dd910d941528f83246e4b90f6569031f33c4eea5027d74971b1986826e", size = 77676, upload-time = "2026-12-21T15:39:19.965Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/bb/d6217dbe7a61d8b135dcc66e42dad4fac605831e71fe67cae0ea6b0eb758/luz_mcp-0.5.2.tar.gz", hash = "sha256:12d86bf2f45de54cc3c8655c7578938f975c7d1d4345e008934cfcc13d14149f", size = 317379, upload-time = "2026-12-29T10:16:01.636Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ff/a3/d6fead0c81fc1a37f68d195475bdd3d0c409eef811a6eb5a6d685896b6da/luz_mcp-0.5.1-py3-none-any.whl", hash = "sha256:3f6d2749b45d0dd298873f653c782554ff0dcfd7b214c8f9d6258da91d69325d", size = 64850, upload-time = "2026-12-21T15:39:21.083Z" },
+    { url = "https://files.pythonhosted.org/packages/48/f7/afef482cd0cc6f8b1889e94dc24022302dab8a2297a7d07cd235b1e8d541/luz_mcp-0.5.2-py3-none-any.whl", hash = "sha256:0215701e7d700e68d5731b24d0bc1bf21cca19c8b104c1f3cce077038671902c", size = 66026, upload-time = "2026-12-29T10:16:02.578Z" },
 ]
 
 [[package]]
@@ -358,16 +358,16 @@ wheels = [
 
 [[package]]
 name = "parlaibero-mcp"
-version = "0.6.3"
+version = "0.6.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "duckdb" },
     { name = "httpx" },
     { name = "mcp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7e/e0/0701e34be751bf6b05e13d642f81868f9a54724057d00cf548f753289a21/parlaibero_mcp-0.6.3.tar.gz", hash = "sha256:5aa4e4f8742ae3ee41e129dff80993e8dc69a1f8a30d62ff836c961a21074cfd", size = 294809, upload-time = "2026-12-13T16:58:11.006Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/79/e163dc9452ea2baf91bd66349bf42cc8eea5d79a8d9bf7d8b6c7891d9649/parlaibero_mcp-0.6.4.tar.gz", hash = "sha256:3795ec14252624e458c309dcce54b2be9f1c9e3a1ce25b9ff5639991f3c0a0be", size = 300675, upload-time = "2026-12-29T10:15:49.079Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c2/2f/9d2797ac1c95f69e2bab5cb730247e818f798da73fcb2dec724c9848d934/parlaibero_mcp-0.6.3-py3-none-any.whl", hash = "sha256:5e8a453949204704548a3f6f7ea62f5845d99e7e3e51fda1e3cfdef81ddbc593", size = 210174, upload-time = "2026-12-13T16:58:12.329Z" },
+    { url = "https://files.pythonhosted.org/packages/85/93/a53c1b5fdd7cb7814e5238d56e7377e8aeef706d70750739f856080724ca/parlaibero_mcp-0.6.4-py3-none-any.whl", hash = "sha256:c9e4b1c48b7dfa5896be77bd76fba9841ae5d9b35f5571076e4502b3a45b73f0", size = 214112, upload-time = "2026-12-29T10:15:47.881Z" },
 ]
 
 [[package]]
