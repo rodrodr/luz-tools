@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 · 2026-12-29
+
+- **Los datos se pueden descargar aunque Harvard Dataverse esté caído.** Se pregunta primero a Dataverse y, si falla,
+  los mismos archivos vienen de [parlaibero-datos](https://github.com/rodrodr/parlaibero-datos), una copia exacta que
+  se comprueba con el mismo MD5. `download_data` devuelve `files_from_mirror` y la cita sigue siendo la del DOI.
+  Requiere `parlaibero-mcp>=0.6.4`.
+
 ## Extensión de Claude Desktop · 2026-12-29
 
 `extension/`: el conector (0.5.1, sin cambios) en un archivo `.mcpb` que se instala en Claude Desktop con doble clic,

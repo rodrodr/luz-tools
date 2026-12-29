@@ -31,6 +31,8 @@ def list_datasets() -> dict:
             s = dataverse.summary(doi)
             item.update(published_title=s["title"], published_version=s["version"],
                         download_mb=round(sum(f["size"] or 0 for f in s["files"]) / 2**20))
+            if s["source"] == "mirror":
+                item["served_from"] = "mirror (Harvard Dataverse is not answering; same files, same checksums)"
         except Exception as e:
             item["remote_error"] = str(e)
         v = store.country_dir(folder) / ".version"
@@ -49,13 +51,14 @@ def list_datasets() -> dict:
     return {"datasets": items, "data_home": str(store.HOME)}
 
 
-def _download_files(doi: str, folder: str, force: bool, progress=None) -> tuple[str, list[str]]:
+def _download_files(doi: str, folder: str, force: bool, progress=None) -> tuple[str, list[str], list[str]]:
     info = dataverse.summary(doi)
     d = store.country_dir(folder)
     d.mkdir(parents=True, exist_ok=True)
     stamp = d / ".version"
     current = stamp.read_text().strip() if stamp.exists() else None
-    got = []
+    dataverse.keep_newer(current, info)
+    got, mirrored = [], []
     for f in info["files"]:
         dest = d / f["filename"]
         if dest.exists() and not force and current == info["version"] and \
@@ -64,21 +67,25 @@ def _download_files(doi: str, folder: str, force: bool, progress=None) -> tuple[
         cb = (lambda done, total, name=f["filename"]: progress(name, done, total)) if progress else None
         dataverse.download(f["id"], dest, f["md5"], cb)
         got.append(f["filename"])
+        if f["md5"] in dataverse.MIRRORED:
+            mirrored.append(f["filename"])
     stamp.write_text(info["version"])
-    return info["version"], got
+    return info["version"], got, mirrored
 
 
 def download_all(force: bool = False, progress=None) -> dict:
     """Afinidades first (files only), then Luz: importing Luz loads the Afinidades tables too, and
     links each intervention to the register."""
-    ae_version, ae_files = _download_files(DOI_AE, "AE", force, progress)
+    ae_version, ae_files, ae_mirrored = _download_files(DOI_AE, "AE", force, progress)
     r = store.download_country(LT, force, progress)
     with store.connect(read_only=False) as con:
         checks = con.execute("SELECT report FROM ae_checks").fetchone()
     import json
     return {"luz_y_taquigrafos": {k: r[k] for k in ("rows", "speech_rows", "sessions", "date_min", "date_max",
-                                                     "version", "downloaded_files")},
+                                                     "version", "downloaded_files",
+                                                     "files_from_mirror")},
             "afinidades_elegidas": {"version": ae_version, "downloaded_files": ae_files,
+                                    "files_from_mirror": ae_mirrored,
                                     "checks": json.loads(checks[0]) if checks else None}}
 
 

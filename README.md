@@ -13,7 +13,8 @@ República española:
   colectivamente, con su texto íntegro, sus 13 028 firmas, la red de coautorías y sus métricas de
   red publicadas.
 
-Los dos están en Harvard Dataverse con licencia CC BY 4.0, y el servidor los cruza: de una medida
+Los dos están en Harvard Dataverse con licencia CC BY 4.0 (si no responde, el servidor los baja de una
+[copia exacta](https://github.com/rodrodr/parlaibero-datos)), y los cruza: de una medida
 salta al debate en que se leyó y se defendió, y de la posición de un diputado en la red, a lo que
 dijo en el pleno.
 
@@ -255,7 +256,8 @@ from Claude, ChatGPT, Cursor, Antigravity, OpenCode or any MCP-capable assistant
   initiatives, with their full text, 13,028 signatures, the co-authorship network and its published
   network metrics.
 
-Both are in Harvard Dataverse under CC BY 4.0, and the server joins them. From a measure it jumps
+Both are in Harvard Dataverse under CC BY 4.0 (if it does not answer, the server downloads an
+[exact copy](https://github.com/rodrodr/parlaibero-datos)), and the server joins them. From a measure it jumps
 to the debate where the measure was read and defended; from a deputy's position in the network, to
 what that deputy said on the floor.
 

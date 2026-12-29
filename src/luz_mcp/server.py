@@ -123,7 +123,9 @@ def list_datasets() -> dict:
 async def download_data(ctx: S.Context, force: Annotated[bool, Field(description="Download again even if current")] = False
                         ) -> dict:
     """Download both datasets from Harvard Dataverse (MD5-verified, about 210 MB) and load them.
-    Files already current are skipped. Takes about a minute."""
+    If Dataverse is down, the same files come from a mirror, checked against the same MD5
+    (`files_from_mirror`); cite the DOIs either way. Files already current are skipped. Takes about
+    a minute."""
     def progress(name, done, total):
         try:
             anyio.from_thread.run(ctx.report_progress, done, total, f"{name}: {done / 2**20:.0f} MB")
